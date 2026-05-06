@@ -1,18 +1,23 @@
 import { createSlice } from '@reduxjs/toolkit';
+import {
+  fallbackProductCategories,
+  fallbackProductCatalog,
+  fallbackProductTags,
+} from '../../constants/productCatalog.js';
 
 const initialState = {
-  products: [],
+  products: fallbackProductCatalog,
   selectedProduct: null,
   isLoading: false,
   error: null,
   pagination: {
-    total: 0,
-    pages: 0,
+    total: fallbackProductCatalog.length,
+    pages: 1,
     current: 1,
     limit: 20,
   },
-  categories: [],
-  tags: [],
+  categories: fallbackProductCategories,
+  tags: fallbackProductTags,
   filters: {
     category: null,
     minPrice: null,
@@ -27,17 +32,21 @@ const productSlice = createSlice({
   initialState,
   reducers: {
     setProducts: (state, action) => {
-      state.products = action.payload.products || [];
-      state.pagination = action.payload.pagination || initialState.pagination;
+      const nextProducts = action.payload.products || [];
+      state.products = nextProducts.length > 0 ? nextProducts : fallbackProductCatalog;
+      state.pagination = action.payload.pagination || {
+        ...initialState.pagination,
+        total: state.products.length,
+      };
     },
     setSelectedProduct: (state, action) => {
       state.selectedProduct = action.payload;
     },
     setCategories: (state, action) => {
-      state.categories = action.payload;
+      state.categories = action.payload?.length > 0 ? action.payload : fallbackProductCategories;
     },
     setTags: (state, action) => {
-      state.tags = action.payload;
+      state.tags = action.payload?.length > 0 ? action.payload : fallbackProductTags;
     },
     setFilters: (state, action) => {
       state.filters = { ...state.filters, ...action.payload };

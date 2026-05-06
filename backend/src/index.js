@@ -28,7 +28,25 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Database Connection
-await connectDatabase();
+const startServer = async () => {
+  const PORT = config.port;
+
+  app.listen(PORT, () => {
+    logger.info(
+      `Server running in ${config.nodeEnv} mode on port ${PORT}`
+    );
+  });
+
+  try {
+    await connectDatabase();
+  } catch (error) {
+    if (config.nodeEnv === 'production') {
+      process.exit(1);
+    }
+
+    logger.warn('MongoDB is unavailable. Continuing in degraded development mode.');
+  }
+};
 
 // Security Middleware
 app.use(helmet());
@@ -118,14 +136,6 @@ app.use(notFoundHandler);
 app.use(errorHandler);
 
 // Start Server
-const PORT = config.port;
-app.listen(PORT, () => {
-  logger.info(
-    `Server running in ${config.nodeEnv} mode on port ${PORT}`
-  );
-  console.log(
-    `✅ Server running at http://localhost:${PORT}/api/v1/health`
-  );
-});
+startServer();
 
 export default app;

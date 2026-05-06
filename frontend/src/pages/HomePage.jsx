@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { productAPI } from '../api/index.js';
-import { setProducts, setCategories, setTags, setLoading, setError } from '../redux/slices/productSlice.js';
+import { setProducts, setCategories, setTags, setLoading, setError, clearError } from '../redux/slices/productSlice.js';
 import { addItem } from '../redux/slices/cartSlice.js';
 import { selectWishlistItems, toggleWishlistItem } from '../redux/slices/wishlistSlice.js';
 import ProductCard from '../components/ProductCard.jsx';
@@ -24,6 +24,7 @@ export default function HomePage() {
       dispatch(setLoading(true));
       const { data } = await productAPI.getAll({ page: 1, limit: 20, ...filters });
       dispatch(setProducts(data.data));
+      dispatch(clearError());
     } catch (err) {
       dispatch(setError(err.response?.data?.message || 'Failed to load products'));
     } finally {
@@ -255,7 +256,7 @@ export default function HomePage() {
             </div>
           )}
 
-          {isLoading ? (
+          {isLoading && products.length === 0 ? (
             <div className="flex min-h-[18rem] items-center justify-center">
               <p className="premium-meta">Loading the gallery</p>
             </div>

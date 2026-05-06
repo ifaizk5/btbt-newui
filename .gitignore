@@ -100,3 +100,4 @@ vite.config.ts.timestamp-*
 
 # AWS
 .aws/
+.vercel

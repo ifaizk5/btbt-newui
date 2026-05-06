@@ -19,7 +19,10 @@ const config = {
 
   // Database Configuration
   mongodb: {
-    uri: process.env.MONGODB_URI || 'mongodb://localhost:27017/mern-ecommerce',
+    uri:
+      process.env.MONGODB_URI ||
+      process.env.MONGO_URI ||
+      'mongodb://localhost:27017/mern-ecommerce',
     options: {
       useNewUrlParser: true,
       useUnifiedTopology: true,
@@ -66,7 +69,7 @@ const config = {
 // Validate required environment variables in production
 if (config.nodeEnv === 'production') {
   const requiredVars = [
-    'MONGODB_URI',
+    process.env.MONGODB_URI ? 'MONGODB_URI' : 'MONGO_URI',
     'JWT_SECRET',
     'JWT_REFRESH_SECRET',
     'STORAGE_DRIVER',
